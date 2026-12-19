@@ -52,6 +52,11 @@ test('table and field names must be identifiers', () => {
   assert.throws(() => schemaOf('{"users": [{"first-name": "$name"}]}'), /invalid field name "users\.first-name"/);
 });
 
+test('__proto__ is rejected as a table or field name', () => {
+  assert.throws(() => schemaOf('{"__proto__": [{"id": "$uuid"}]}'), /__proto__.*reserved/);
+  assert.throws(() => schemaOf('{"users": [{"__proto__": "$uuid"}]}'), /__proto__.*reserved/);
+});
+
 test('every row template in a table must have the same fields', () => {
   assert.throws(
     () => schemaOf('{"users": [{"a": "$name"}, {"b": "$name"}]}'),
@@ -72,6 +77,13 @@ test('refs must point at an existing field', () => {
   assert.throws(
     () => schemaOf(fixture('bad-ref-field.json')),
     /\$ref target field "users\.nope" does not exist; available: id/,
+  );
+});
+
+test('refs cannot target inherited object properties', () => {
+  assert.throws(
+    () => schemaOf('{"users": [{"id": "$ref:toString.id"}]}'),
+    /\$ref target table "toString" does not exist/,
   );
 });
 

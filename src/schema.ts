@@ -31,6 +31,9 @@ export function parseSchema(text: string, source: string): Schema {
     if (!IDENTIFIER.test(table)) {
       throw new TestdataError(`${source}: invalid table name "${table}"; use letters, digits and underscores, starting with a letter or underscore`);
     }
+    if (table === '__proto__') {
+      throw new TestdataError(`${source}: invalid table name "__proto__"; this name is reserved by JavaScript, choose another`);
+    }
     const rows = raw[table];
     if (!Array.isArray(rows)) {
       throw new TestdataError(`${source}: table "${table}" must be an array of row templates`);
@@ -52,6 +55,9 @@ export function parseSchema(text: string, source: string): Schema {
       for (const key of keys) {
         if (!IDENTIFIER.test(key)) {
           throw new TestdataError(`${source}: invalid field name "${table}.${key}"; use letters, digits and underscores, starting with a letter or underscore`);
+        }
+        if (key === '__proto__') {
+          throw new TestdataError(`${source}: invalid field name "${table}.${key}"; this name is reserved by JavaScript, choose another`);
         }
         const value = row[key];
         if (typeof value !== 'string' && typeof value !== 'number' && typeof value !== 'boolean' && value !== null) {
@@ -90,10 +96,10 @@ export function orderTables(schema: Schema): string[] {
       const cycle = [...stack.slice(stack.indexOf(table)), table];
       throw new TestdataError(`cyclic $ref dependency: ${cycle.join(' -> ')}; break the cycle so a parent table can be generated first`);
     }
-    const templates = schema[table];
-    if (templates === undefined) {
+    if (!Object.hasOwn(schema, table)) {
       throw new TestdataError(`$ref points at unknown table "${table}"`);
     }
+    const templates = schema[table] as RowTemplate[];
     state.set(table, 'visiting');
     stack.push(table);
     for (const template of templates) {
@@ -122,10 +128,10 @@ function validateRefs(schema: Schema, source: string): void {
         if (target === null) {
           throw new TestdataError(`${source}: ${table}.${field}: malformed $ref "${value}"; expected $ref:table.field`);
         }
-        const targetRows = schema[target.table];
-        if (targetRows === undefined) {
+        if (!Object.hasOwn(schema, target.table)) {
           throw new TestdataError(`${source}: ${table}.${field}: $ref target table "${target.table}" does not exist`);
         }
+        const targetRows = schema[target.table] as RowTemplate[];
         const targetFields = Object.keys(targetRows[0] as RowTemplate);
         if (!targetFields.includes(target.field)) {
           throw new TestdataError(`${source}: ${table}.${field}: $ref target field "${target.table}.${target.field}" does not exist; available: ${targetFields.join(', ')}`);
