@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { HELP, parseArgs } from './args.ts';
 import { TestdataError, UsageError } from './errors.ts';
-import { generate } from './generate.ts';
+import { generate, type Dataset } from './generate.ts';
 import { render } from './output.ts';
 import { randomSeed } from './random.ts';
 import { parseSchema } from './schema.ts';
@@ -35,8 +35,14 @@ export async function run(argv: readonly string[]): Promise<number> {
 
   try {
     const schema = parseSchema(schemaText, source);
+    if (options.table !== undefined && !Object.hasOwn(schema, options.table)) {
+      return fail(
+        `unknown table "${options.table}"; available: ${Object.keys(schema).join(', ') || '(none)'}`,
+        1,
+      );
+    }
     const dataset = generate(schema, { count: options.count, seed: options.seed ?? randomSeed() });
-    const output = render(dataset, options.format);
+    const output = render(selectTable(dataset, options.table), options.format);
 
     if (options.out !== undefined) {
       try {
@@ -52,6 +58,16 @@ export async function run(argv: readonly string[]): Promise<number> {
     if (error instanceof TestdataError) return fail(error.message, 1);
     throw error;
   }
+}
+
+/** Keep one table in the output; generation already ran for the whole schema. */
+function selectTable(dataset: Dataset, table: string | undefined): Dataset {
+  if (table === undefined) return dataset;
+  return {
+    schema: { [table]: dataset.schema[table]! },
+    tableOrder: dataset.tableOrder.filter((name) => name === table),
+    rows: { [table]: dataset.rows[table]! },
+  };
 }
 
 function fail(message: string, code: number): number {

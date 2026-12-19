@@ -8,6 +8,7 @@ export interface CliOptions {
   out: string | undefined;
   seed: number | undefined;
   locale: string;
+  table: string | undefined;
   help: boolean;
   version: boolean;
 }
@@ -25,6 +26,7 @@ Options:
   --format <fmt>     output format: json, csv or sql (default: json)
   --out <file>       write the output to a file instead of stdout
   --seed <n>         seed the PRNG; the same seed and schema reproduce exactly
+  --table <name>     only output this table (also picks the CSV table)
   --locale <locale>  word locale (only "en" is available)
   -h, --help         show this help
   -v, --version      print the version
@@ -61,6 +63,7 @@ export function parseArgs(argv: readonly string[]): CliOptions {
     out: undefined,
     seed: undefined,
     locale: 'en',
+    table: undefined,
     help: false,
     version: false,
   };
@@ -113,6 +116,12 @@ export function parseArgs(argv: readonly string[]): CliOptions {
       case '--seed':
         options.seed = parseSeed(nextValue());
         break;
+      case '--table': {
+        const table = nextValue();
+        if (table.length === 0) throw new UsageError('--table needs a table name');
+        options.table = table;
+        break;
+      }
       case '--locale':
         options.locale = nextValue();
         break;

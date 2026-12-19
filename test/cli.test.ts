@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const CLI = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const USERS = fileURLToPath(new URL('./fixtures/users.json', import.meta.url));
+const RELATIONAL = fileURLToPath(new URL('./fixtures/relational.json', import.meta.url));
 const INVALID = fileURLToPath(new URL('./fixtures/invalid-json.json', import.meta.url));
 
 function runCli(args: string[], input?: string) {
@@ -21,6 +22,7 @@ test('--help exits 0 and documents the flags', () => {
   assert.match(result.stdout, /--count/);
   assert.match(result.stdout, /--format/);
   assert.match(result.stdout, /--seed/);
+  assert.match(result.stdout, /--table/);
 });
 
 test('--version prints a semver version', () => {
@@ -132,6 +134,20 @@ test('csv output works end to end', () => {
   const lines = result.stdout.trimEnd().split('\n');
   assert.equal(lines.length, 3);
   assert.equal(lines[0], 'id,name,email,age,role,signup,active,company');
+});
+
+test('--table selects one table for JSON and CSV', () => {
+  const csv = runCli([RELATIONAL, '--table', 'orders', '--format', 'csv', '--count', '2', '--seed', '1']);
+  assert.equal(csv.status, 0, csv.stderr);
+  assert.equal(csv.stdout.split('\n')[0], 'id,user_id,total,created');
+
+  const json = runCli([RELATIONAL, '--table', 'orders', '--count', '2', '--seed', '1']);
+  assert.equal(json.status, 0, json.stderr);
+  assert.deepEqual(Object.keys(JSON.parse(json.stdout) as object), ['orders']);
+
+  const missing = runCli([RELATIONAL, '--table', 'ghosts', '--count', '1']);
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /unknown table "ghosts"/);
 });
 
 test('sql output works end to end', () => {

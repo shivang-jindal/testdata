@@ -31,6 +31,7 @@ testdata --help
 ```sh
 testdata schema.json --count 100
 testdata schema.json --count 1000 --format sql --out seed.sql
+testdata schema.json --format csv --table orders
 cat schema.json | testdata - --format csv
 ```
 
@@ -40,6 +41,7 @@ cat schema.json | testdata - --format csv
 | `--format <fmt>` | `json` (default), `csv` or `sql`. |
 | `--out <file>` | Write to a file instead of stdout. |
 | `--seed <n>` | Seed the PRNG. The same schema, count and seed reproduce exactly. |
+| `--table <name>` | Only output this table. Also chooses the table for CSV. |
 | `--locale <locale>` | Word locale. Only `en` is available. |
 | `-h`, `--help` | Show help. |
 | `-v`, `--version` | Print the version. |
@@ -78,7 +80,7 @@ Each table maps to an array of row templates. `--count` rows are generated per t
 
 Every template in a table must have the same fields. Field values are either a generator token (a string starting with `$`) or a scalar literal (`42`, `true`, `null`, `"plain text"`). Write `$$` to emit a literal `$`.
 
-Table and field names must be identifiers (`[A-Za-z_][A-Za-z0-9_]*`) so they can be referenced and quoted safely in SQL.
+Table and field names must be identifiers (`[A-Za-z_][A-Za-z0-9_]*`) so they can be referenced and quoted safely in SQL. `__proto__` is rejected because JavaScript reserves it.
 
 ## Generators
 
@@ -125,7 +127,7 @@ Cyclic references, including a table referencing itself, are rejected with the c
 ## Output formats
 
 - **json** - an object of table name to rows, pretty-printed with two spaces, in schema order.
-- **csv** - RFC 4180 quoting (comma, quote and line breaks trigger quotes), LF line endings, a header row, and only the **first table** in the schema. Nested values would be an error, but the generators only produce scalars.
+- **csv** - RFC 4180 quoting (comma, quote and line breaks trigger quotes), LF line endings, a header row, and one table: the first in the schema, or the one named by `--table`. Nested values would be an error, but the generators only produce scalars.
 - **sql** - one `INSERT` per row, in dependency order, with double-quoted identifiers and single quotes escaped as `''`. Numbers, `TRUE`/`FALSE` and `NULL` are emitted unquoted.
 
 ## Examples
@@ -156,7 +158,7 @@ testdata schema.json --format csv --count 10
 - Dates are date-only and interpreted in UTC.
 - Every table is generated and held in memory. That is fine for test data; it is not a streaming loader for millions of rows.
 - Refs sample with replacement from all generated values, so uniqueness is a property of the parent field, not of the ref.
-- CSV exports the first table only.
+- CSV exports one table: the first in the schema, or the one chosen with `--table`.
 
 ## Layout
 
