@@ -1,0 +1,42 @@
+{
+  "name": "testdata",
+  "version": "0.1.0",
+  "description": "Zero-dependency deterministic fake data CLI: JSON schema in, JSON, CSV or SQL out.",
+  "type": "module",
+  "bin": {
+    "testdata": "src/cli.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.ts",
+    "help": "node src/cli.ts --help"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "keywords": [
+    "test-data",
+    "fake-data",
+    "fixtures",
+    "mockaroo",
+    "seed",
+    "sql",
+    "csv",
+    "cli",
+    "typescript",
+    "zero-dependency"
+  ],
+  "author": "Shivang Jindal",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shivang-jindal/testdata.git"
+  },
+  "homepage": "https://github.com/shivang-jindal/testdata#readme",
+  "bugs": {
+    "url": "https://github.com/shivang-jindal/testdata/issues"
+  }
+}

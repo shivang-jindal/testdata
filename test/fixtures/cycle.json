@@ -1,0 +1,8 @@
+{
+  "a": [
+    { "id": "$uuid", "b_id": "$ref:b.id" }
+  ],
+  "b": [
+    { "id": "$uuid", "a_id": "$ref:a.id" }
+  ]
+}

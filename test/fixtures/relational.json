@@ -1,0 +1,13 @@
+{
+  "users": [
+    { "id": "$uuid", "name": "$name" }
+  ],
+  "orders": [
+    {
+      "id": "$uuid",
+      "user_id": "$ref:users.id",
+      "total": "$float:10-500",
+      "created": "$date:2024-01-01..2026-12-31"
+    }
+  ]
+}

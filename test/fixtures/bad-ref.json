@@ -1,0 +1,5 @@
+{
+  "orders": [
+    { "id": "$uuid", "user_id": "$ref:users.id" }
+  ]
+}

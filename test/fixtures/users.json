@@ -1,0 +1,14 @@
+{
+  "users": [
+    {
+      "id": "$uuid",
+      "name": "$name",
+      "email": "$email",
+      "age": "$int:18-65",
+      "role": "$pick:admin,user",
+      "signup": "$date:2024-01-01..2026-12-31",
+      "active": "$bool",
+      "company": "$company"
+    }
+  ]
+}
