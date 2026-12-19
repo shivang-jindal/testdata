@@ -81,6 +81,9 @@ export function generateValue(template: ScalarValue, context: GeneratorContext, 
     }
     case 'int': {
       const [min, max] = parseRange(name, args, location, 1, 100);
+      if (!Number.isSafeInteger(max - min + 1)) {
+        throw new TestdataError(`${location}: $int range ${min}..${max} is too large; use a narrower range`);
+      }
       return intInRange(rng, min, max);
     }
     case 'float': {

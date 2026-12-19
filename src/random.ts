@@ -26,7 +26,11 @@ export function intInRange(rng: Rng, min: number, max: number): number {
   if (min > max) {
     throw new RangeError(`intInRange: min (${min}) must not exceed max (${max})`);
   }
-  return min + Math.floor(rng() * (max - min + 1));
+  const span = max - min + 1;
+  if (!Number.isSafeInteger(span)) {
+    throw new RangeError(`intInRange: range ${min}..${max} is too large to sample exactly`);
+  }
+  return min + Math.floor(rng() * span);
 }
 
 /** Uniform choice from a non-empty list. */

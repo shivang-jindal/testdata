@@ -45,6 +45,10 @@ test('intInRange rejects non-integer bounds', () => {
   assert.throws(() => intInRange(mulberry32(1), 0.5, 2), /safe integers/);
 });
 
+test('intInRange rejects a span that cannot be represented exactly', () => {
+  assert.throws(() => intInRange(mulberry32(1), 0, Number.MAX_SAFE_INTEGER), /range/i);
+});
+
 test('pickOne returns list members and rejects an empty list', () => {
   const rng = mulberry32(9);
   const items = ['a', 'b', 'c'];
