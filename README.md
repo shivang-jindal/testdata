@@ -43,10 +43,33 @@ cat schema.json | testdata - --format csv
 | `--seed <n>` | Seed the PRNG. The same schema, count and seed reproduce exactly. |
 | `--table <name>` | Only output this table. Also chooses the table for CSV. |
 | `--locale <locale>` | Word locale. Only `en` is available. |
+| `--config <file>` | Read defaults from a JSON config file. |
 | `-h`, `--help` | Show help. |
 | `-v`, `--version` | Print the version. |
 
 Output goes to stdout unless `--out` is given. Exit codes: `0` success, `1` bad schema or I/O error, `2` usage error.
+
+### Config file
+
+Defaults can live in a JSON config file instead of being retyped:
+
+```json
+{
+  "count": 100,
+  "format": "csv",
+  "seed": 42,
+  "table": "orders"
+}
+```
+
+Lookup order, lowest to highest precedence:
+
+1. `~/.testdatarc.json` (`%USERPROFILE%` on Windows when `HOME` is unset)
+2. `./.testdatarc.json` in the working directory
+3. `$TESTDATA_CONFIG`
+4. `--config <file>`
+
+Only the highest-priority file that exists is read. Keys are `count`, `format`, `out`, `seed`, `locale` and `table`. Flags on the command line override the file. `--help` and `--version` work even when the config file is broken.
 
 ## Schema format
 

@@ -9,8 +9,19 @@ export interface CliOptions {
   seed: number | undefined;
   locale: string;
   table: string | undefined;
+  configPath: string | undefined;
   help: boolean;
   version: boolean;
+}
+
+/** Values a config file can supply as defaults. */
+export interface ConfigDefaults {
+  count?: number;
+  format?: Format;
+  out?: string;
+  seed?: number;
+  locale?: string;
+  table?: string;
 }
 
 const FORMATS: readonly Format[] = ['json', 'csv', 'sql'];
@@ -28,6 +39,7 @@ Options:
   --seed <n>         seed the PRNG; the same seed and schema reproduce exactly
   --table <name>     only output this table (also picks the CSV table)
   --locale <locale>  word locale (only "en" is available)
+  --config <file>    read defaults from a JSON config file
   -h, --help         show this help
   -v, --version      print the version
 
@@ -51,19 +63,26 @@ Schema:
   them. $ref:table.field samples a value from a parent table, which is
   generated first.
 
+Config:
+  Defaults can come from a JSON file: ~/.testdatarc.json, ./.testdatarc.json,
+  $TESTDATA_CONFIG or --config <file> (the most specific one that exists wins).
+  Keys: count, format, out, seed, locale, table. Flags on the command line
+  override the file.
+
 Exit codes:
   0 success   1 bad schema or I/O error   2 usage error
 `;
 
-export function parseArgs(argv: readonly string[]): CliOptions {
+export function parseArgs(argv: readonly string[], defaults: ConfigDefaults = {}): CliOptions {
   const options: CliOptions = {
     schemaPath: '',
-    count: 10,
-    format: 'json',
-    out: undefined,
-    seed: undefined,
-    locale: 'en',
-    table: undefined,
+    count: defaults.count ?? 10,
+    format: defaults.format ?? 'json',
+    out: defaults.out,
+    seed: defaults.seed,
+    locale: defaults.locale ?? 'en',
+    table: defaults.table,
+    configPath: undefined,
     help: false,
     version: false,
   };
@@ -125,6 +144,12 @@ export function parseArgs(argv: readonly string[]): CliOptions {
       case '--locale':
         options.locale = nextValue();
         break;
+      case '--config': {
+        const path = nextValue();
+        if (path.length === 0) throw new UsageError('--config needs a file path');
+        options.configPath = path;
+        break;
+      }
       default:
         throw new UsageError(`unknown option "${flag}"; run testdata --help for usage`);
     }
@@ -147,7 +172,7 @@ export function parseArgs(argv: readonly string[]): CliOptions {
   return options;
 }
 
-function parseCount(text: string): number {
+export function parseCount(text: string): number {
   const value = Number(text);
   if (!/^\d+$/.test(text) || !Number.isSafeInteger(value) || value < 1) {
     throw new UsageError(`--count must be a positive integer, got "${text}"`);
@@ -155,7 +180,7 @@ function parseCount(text: string): number {
   return value;
 }
 
-function parseSeed(text: string): number {
+export function parseSeed(text: string): number {
   const value = Number(text);
   if (!/^-?\d+$/.test(text) || !Number.isSafeInteger(value)) {
     throw new UsageError(`--seed must be an integer, got "${text}"`);
@@ -163,7 +188,7 @@ function parseSeed(text: string): number {
   return value;
 }
 
-function parseFormat(text: string): Format {
+export function parseFormat(text: string): Format {
   if (!FORMATS.includes(text as Format)) {
     throw new UsageError(`--format must be one of ${FORMATS.join(', ')}; got "${text}"`);
   }

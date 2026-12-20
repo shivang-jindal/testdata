@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { HELP, parseArgs } from './args.ts';
+import { findConfigPath, loadConfig } from './config.ts';
 import { TestdataError, UsageError } from './errors.ts';
 import { generate, type Dataset } from './generate.ts';
 import { render } from './output.ts';
@@ -10,7 +11,10 @@ import { parseSchema } from './schema.ts';
 export async function run(argv: readonly string[]): Promise<number> {
   let options;
   try {
-    options = parseArgs(argv);
+    // --help and --version work even when a config file is broken.
+    const early = argv.some((arg) => arg === '-h' || arg === '--help' || arg === '-v' || arg === '--version');
+    const config = early ? undefined : loadConfig(findConfigPath(argv), process.env, process.cwd());
+    options = parseArgs(argv, config ?? {});
   } catch (error) {
     if (error instanceof UsageError) return fail(error.message, 2);
     throw error;
